@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Minichat Wiki-Helper</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #000000; /* Full black background */
+    color: white;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+header {
+    background: #111;
+    padding: 15px;
+    font-size: 24px;
+    text-align: center;
+    font-weight: bold;
+    border-bottom: 1px solid #333;
+}
+#messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    line-height: 1.5;
+    white-space: pre-wrap; /* Čuva linije iz Wikipedia teksta */
+}
+#inputBox {
+    display: flex;
+    border-top: 1px solid #333;
+    background: #111;
+    padding: 10px;
+}
+#inputBox input {
+    flex: 1;
+    padding: 10px;
+    font-size: 16px;
+    border: none;
+    outline: none;
+    background: #222;
+    color: white;
+}
+#inputBox button {
+    padding: 10px 15px;
+    margin-left: 5px;
+    border: none;
+    background: #5ac8fa;
+    cursor: pointer;
+    font-size: 16px;
+    color: black;
+}
+/* Poruke */
+#messages div {
+    padding: 8px 12px;
+    margin: 5px 0;
+    border-radius: 10px;
+    max-width: 80%;
+    word-wrap: break-word;
+}
+/* Poruke korisnika (tvoje) */
+#messages div.user {
+    background: #111;
+    color: white;
+    margin-left: auto;  /* desno */
+}
+/* Poruke AI (Minichat) */
+#messages div.ai {
+    background: #222;
+    color: white;
+    margin-right: auto; /* levo */
+}
+/* Footer */
+footer {
+    background: #111;
+    padding: 5px;
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+    border-top: 1px solid #333;
+}
+</style>
+</head>
+<body>
+
+<header>Minichat, Wiki-Helper</header>
+<div id="messages"></div>
+<div id="inputBox">
+    <input id="input" placeholder="Piši Minichatu..." />
+    <button onclick="send()">Pošalji</button>
+</div>
+<footer>Wiki-Helper made by Ognjen Aleksić</footer>
+
+<script>
+async function send() {
+    const input = document.getElementById("input");
+    const msg = input.value;
+    if (!msg) return;
+
+    const messagesDiv = document.getElementById("messages");
+    // Dodaj tvoju poruku
+    messagesDiv.innerHTML += "<div class='user'><b>Ti:</b> " + msg + "</div>";
+    input.value = "";
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+    try {
+        const res = await fetch("/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question: msg })
+        });
+
+        const data = await res.json();
+        // Dodaj AI poruku
+        messagesDiv.innerHTML += "<div class='ai'><b>Minichat:</b> " + data.answer + "</div>";
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    } catch (e) {
+        messagesDiv.innerHTML += "<div class='ai'><b>Minichat:</b> Greška pri pretrazi Wikipedije.</div>";
+    }
+}
+
+// Enter šalje poruku
+document.getElementById("input").addEventListener("keypress", function(e){
+    if(e.key === "Enter") send();
+});
+</script>
+
+</body>
+</html>
